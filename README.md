@@ -142,6 +142,10 @@ After installation:
 
 **Before installing:** Back up important data and ensure you have a way to recover the device if the addon causes unexpected behavior.
 
+## Vodafone Romania (experimental)
+
+This fork does not claim Vodafone Romania VoLTE compatibility. See [the Vodafone Romania testing notes](docs/VODAFONE-ROMANIA.md) before testing.
+
 ## 📡 Carrier files
 
 `ims_manager` looks up the SIM's carrier ID (MCC/MNC in `/base/etc/carrier/ids/carrierIds.xml`) and uses these files from `/var/addons/volte/data`:
