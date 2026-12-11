@@ -4,7 +4,7 @@
     <Name>BITE Latvia</Name>
     <Description>Configuration for Bite Latvia</Description>
     <CarrierID>285</CarrierID>
-    <VendorID>05</VendorID>
+    <VendorID>247</VendorID>
     <PaymentProfileDeterminationType>UserManual</PaymentProfileDeterminationType>
     <PaymentProfileDefault>basic_service</PaymentProfileDefault>
     <ServiceConfiguration>
