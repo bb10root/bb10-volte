@@ -1,36 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CarrierConfiguration xmlns="http://www.rim.com/CarrierConfig/2012-01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.rim.com/CarrierConfig/2012-01/CarrierConfiguration.xsd">
   <CarrierDataConfiguration version="1.0.0.0">
-    <Name>BITE Latvia</Name>
-    <Description>Configuration for Bite Latvia</Description>
+    <Name>Vodafone Latvia (Bite)</Name>
+    <Description>Configuration for Vodafone Latvia (Bite) data</Description>
     <CarrierID>285</CarrierID>
-    <VendorID>247</VendorID>
-    <PaymentProfileDeterminationType>UserManual</PaymentProfileDeterminationType>
-    <PaymentProfileDefault>basic_service</PaymentProfileDefault>
+    <VendorID>277</VendorID>
     <ServiceConfiguration>
-      <PaymentProfileFilter>basic_service</PaymentProfileFilter>
       <Name>internet</Name>
       <Description>Configuration for internet data</Description>
       <AlwaysOn>true</AlwaysOn>
+      <AppModifiable>true</AppModifiable>
       <LTEAttachService>true</LTEAttachService>
-      <TCPKeepAlive></TCPKeepAlive>
       <BearerManagementTimer/>
       <RadioAccessTechnology>
         <APN>internet</APN>
       </RadioAccessTechnology>
-      <EPDGConfiguration/>
     </ServiceConfiguration>
     <ServiceConfiguration>
       <Name>mms</Name>
       <Description>Configuration for mms data</Description>
-      <AppModifiable>false</AppModifiable>
+      <NetworkInterfaceConfiguration>
+        <IPConfiguration>
+          <Type>IPv4</Type>
+        </IPConfiguration>
+      </NetworkInterfaceConfiguration>
       <BearerManagementTimer/>
       <RadioAccessTechnology>
         <APN>mms</APN>
+        <Authentication>
+          <PAP>
+            <Username>mms@mms</Username>
+            <Password>mms</Password>
+          </PAP>
+        </Authentication>
       </RadioAccessTechnology>
-      <HttpProxyV4>192.168.150.2:8080</HttpProxyV4>
-      <MMSC>http://mmsc</MMSC>
-      <EPDGConfiguration/>
+    </ServiceConfiguration>
+    <ServiceConfiguration>
+      <Name>carrier_apps</Name>
+      <Description>Configuration for carrier_apps data</Description>
+      <NetworkInterfaceConfiguration>
+        <IPConfiguration>
+          <Type>IPv4</Type>
+        </IPConfiguration>
+      </NetworkInterfaceConfiguration>
+      <BearerManagementTimer/>
+      <RadioAccessTechnology>
+        <APN>wap</APN>
+      </RadioAccessTechnology>
+    </ServiceConfiguration>
+    <ServiceConfiguration>
+      <Name>ims</Name>
+      <Description>Configuration for IMS data for VoLTE-capable devices</Description>
+      <Connectivity>
+        <NotRoaming>Allow</NotRoaming>
+        <Roaming>AllowIfDataRoamingEnabledOrVoLTECallActive</Roaming>
+      </Connectivity>
+      <AlwaysOn>false</AlwaysOn>
+      <NetworkInterfaceConfiguration>
+        <IPConfiguration>
+          <Type>IPv4v6</Type>
+          <ProtectRouting>true</ProtectRouting>
+          <DisableDAD>true</DisableDAD>
+        </IPConfiguration>
+      </NetworkInterfaceConfiguration>
+      <BearerManagementTimer>
+        <KeepAlive>0</KeepAlive>
+      </BearerManagementTimer>
+      <RadioAccessTechnology>
+        <APN>ims</APN>
+      </RadioAccessTechnology>
+      <IMSConfiguration>
+        <NetworkServiceFilter>3GPP</NetworkServiceFilter>
+        <RequestPCSCFViaPCO>true</RequestPCSCFViaPCO>
+        <RequestSignallingBearerViaPCO>true</RequestSignallingBearerViaPCO>
+      </IMSConfiguration>
+      <IMSConfiguration>
+        <RequestPCSCFViaPCO>true</RequestPCSCFViaPCO>
+      </IMSConfiguration>
     </ServiceConfiguration>
     <ServiceConfigurationAlias>
       <Name>a_gps</Name>
@@ -68,44 +114,6 @@
       <Name>carrier_admin</Name>
       <Reference>internet</Reference>
     </ServiceConfigurationAlias>
-    <ServiceConfigurationAlias>
-      <Name>carrier_apps</Name>
-      <Reference>internet</Reference>
-    </ServiceConfigurationAlias>
-    <ServiceConfiguration>
-      <Name>ims</Name>
-      <Description>Bite LV IMS VoLTE and VoWiFi configuration</Description>
-      <Connectivity>
-        <NotRoaming>AllowIfDataServicesEnabledOrVoLTECallActive</NotRoaming>
-        <Roaming>AllowIfDataRoamingEnabledOrVoLTECallActive</Roaming>
-      </Connectivity>
-      <AlwaysOn>false</AlwaysOn>
-      <NetworkInterfaceConfiguration>
-        <IPConfiguration>
-          <Type>IPv4v6</Type>
-          <ProtectRouting>true</ProtectRouting>
-          <DisableDAD>true</DisableDAD>
-        </IPConfiguration>
-      </NetworkInterfaceConfiguration>
-      <BearerManagementTimer><KeepAlive>0</KeepAlive></BearerManagementTimer>
-      <RadioAccessTechnology><APN>ims</APN></RadioAccessTechnology>
-      <IMSConfiguration>
-        <RequestPCSCFViaPCO>true</RequestPCSCFViaPCO>
-        <RequestSignallingBearerViaPCO>true</RequestSignallingBearerViaPCO>
-        <MediaConfiguration>
-          <AudioCodecs>AMR-WB,AMR</AudioCodecs>
-        </MediaConfiguration>
-        <SIPConfiguration>
-          <TimerT1>500</TimerT1>
-          <TimerT2>4000</TimerT2>
-          <TimerTF>32000</TimerTF>
-        </SIPConfiguration>
-      </IMSConfiguration>
-      <EPDGConfiguration>
-        <FQDN>epdg.epc.mnc005.mcc247.pub.3gppnetwork.org</FQDN>
-        <AuthenticationMethod>EAP-AKA</AuthenticationMethod>
-      </EPDGConfiguration>
-    </ServiceConfiguration>
     <ServiceConfigurationAlias>
       <Name>lte_admin</Name>
       <Reference>internet</Reference>
@@ -151,20 +159,11 @@
       <Reference>internet</Reference>
     </ServiceConfigurationAlias>
   </CarrierDataConfiguration>
-  <CarrierECCConfiguration>
-    <EccList>
-      <EccNumber>112</EccNumber>
-      <EccNumber>911</EccNumber>
-    </EccList>
-  </CarrierECCConfiguration>
+  <CarrierECCConfiguration/>
   <CarrierLanguageConfiguration>
-    <ActivationLanguages extendedList="All" reducedList="lv_LV,en_US,en_GB,ru_RU" default="lv_LV"/>
+    <ActivationLanguages extendedList="All" reducedList="en_GB,ru_RU" default="en_GB"/>
   </CarrierLanguageConfiguration>
   <CarrierManagerConfiguration/>
   <CarrierAuthmanConfiguration/>
-  <CarrierUIConfiguration>
-    <ShowVoLTEIcon>true</ShowVoLTEIcon>
-    <Show4GForLTE>true</Show4GForLTE>
-    <AllowManualAPNEdit>true</AllowManualAPNEdit>
-  </CarrierUIConfiguration>
+  <CarrierUIConfiguration/>
 </CarrierConfiguration>
