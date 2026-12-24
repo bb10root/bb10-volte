@@ -212,7 +212,9 @@ void write_dca_configs(void)
     const char *cellular_cfg = "@cellular_protocol_configuration\n"
                                "voice_domain_preference_EUTRAN:n:3\n"
                                "ue_usage_setting::voice_centric\n"
-                               "wcdma_to_lte_ps_ho_support:b:false\n";
+                               "wcdma_to_lte_ps_ho_support:b:false\n"
+                               /* Must be bool "true"; ims_rrm checks strncmp("true", ...) to enable MO SMS over IMS. */
+                               "sms_over_ip_indication:b:true\n";
 
     char path[512];
     for (size_t i = 0; i < sizeof(sources) / sizeof(sources[0]); i++)
