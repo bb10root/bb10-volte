@@ -1,7 +1,10 @@
 # Compiler and toolchain definitions
 CC        := ntoarmv7-gcc
+LD        := ntoarm-ld
+OBJCOPY   := ntoarm-objcopy
 STRIP     := ntoarm-strip
 ZIP       := zip
+PYTHON    := python3
 
 # Directory structure
 SRC_DIR   := src
@@ -28,8 +31,17 @@ OBJS_BIN  := $(SRCS_BIN:.c=.o)
 OBJS_SO   := $(SRCS_SO:.c=.o)
 DEPS      := $(OBJS_BIN:.o=.d) $(OBJS_SO:.o=.d)
 
+# Generated clean-room Thumb-2 SMS ACK shim blob
+SHIM_OBJ   := $(SRC_DIR)/sms_ack_shim.o
+SHIM_ELF   := $(SRC_DIR)/sms_ack_shim.elf
+SHIM_BIN   := $(SRC_DIR)/sms_ack_shim.bin
+SHIM_HDR   := $(SRC_DIR)/sms_ack_shim_blob.h
+SHIM_FLAGS := -std=gnu99 -mthumb -Os -fno-pic -fno-stack-protector -nostdlib \
+              -fno-builtin -ffreestanding -fno-unwind-tables \
+              -fno-asynchronous-unwind-tables -Wall -Wextra -Werror
+
 # Base CFlags and LDFLags
-CFLAGS    := -std=gnu99 -MMD -MP
+CFLAGS    := -std=gnu99 -I$(SRC_DIR) -MMD -MP
 LDFLAGS   := -lxml2 -lcurl -lpps -lslog2 -lsocket -lz
 
 # Build mode toggle: DEBUG=1 vs Release (default)
@@ -41,7 +53,7 @@ else
     STRIP_CMD = @echo "[*] Stripping $@..."; $(STRIP) $@
 endif
 
-.PHONY: all clean package help debug test
+.PHONY: all clean package help debug test sms-shim
 
 all: package
 
@@ -57,6 +69,35 @@ debug:
 # Ensure output directory exists
 $(PKG_DIR):
 	@mkdir -p $@
+
+# Rebuild checked-in clean-room Thumb-2 shim header from C source
+sms-shim: $(SHIM_HDR)
+
+$(SHIM_OBJ): $(SRC_DIR)/sms_ack_shim.c $(SRC_DIR)/sms_ack_core.h
+	@echo "[*] Compiling $< (freestanding Thumb-2)..."
+	$(CC) $(SHIM_FLAGS) -c $< -o $@
+
+$(SHIM_ELF): $(SHIM_OBJ) $(SRC_DIR)/sms_ack_shim.ld
+	@echo "[*] Linking $@..."
+	$(LD) -T $(SRC_DIR)/sms_ack_shim.ld -nostdlib $< -o $@
+
+$(SHIM_BIN): $(SHIM_ELF)
+	@echo "[*] Extracting raw shim binary $@..."
+	$(OBJCOPY) -O binary $< $@
+
+$(SHIM_HDR): $(SHIM_BIN)
+	@echo "[*] Generating $@..."
+	$(PYTHON) -c 'import sys; d=open(sys.argv[1],"rb").read(); \
+f=open(sys.argv[2],"w"); \
+f.write("/* SPDX-License-Identifier: MIT */\n"); \
+f.write("/* Generated from src/sms_ack_shim.c - do not edit */\n"); \
+f.write("#ifndef SMS_ACK_SHIM_BLOB_H\n#define SMS_ACK_SHIM_BLOB_H\n"); \
+f.write("#define SMS_ACK_SHIM_BLOB_LEN %dU\n" % len(d)); \
+f.write("static const unsigned char g_sms_ack_shim_blob[] = {\n"); \
+[f.write("    " + ", ".join("0x%02x" % b for b in d[i:i+12]) + ",\n") for i in range(0, len(d), 12)]; \
+f.write("};\n#endif\n"); f.close()' $< $@
+
+$(SRC_DIR)/ims_patch.o: $(SHIM_HDR)
 
 # Compile C source files into Object files and generate .d dependency files
 %.o: %.c
@@ -125,6 +166,8 @@ test:
 	./build/test_stop_signal
 	cc -std=gnu99 -Isrc -Itests/qnx tests/test_ims_patch.c -o build/test_ims_patch
 	./build/test_ims_patch
+	cc -std=gnu99 -DIMS_PATCH_HOST_TEST -Isrc -Itests/qnx tests/test_sms_ack.c -o build/test_sms_ack
+	./build/test_sms_ack
 	cc -std=gnu99 -Isrc -Itests/qnx tests/test_sim_carrier.c -o build/test_sim_carrier
 	./build/test_sim_carrier
 	cc -std=gnu99 -Isrc tests/test_volte_settings.c src/volte_settings_parse.c src/zip_writer.c -o build/test_volte_settings
@@ -134,7 +177,8 @@ test:
 # Clean object files, dependency files, binaries, and archive
 clean:
 	@echo "[*] Cleaning build artifacts..."
-	rm -f $(OBJS_BIN) $(OBJS_SO) $(DEPS) $(TARGET_BIN) $(TARGET_SO) $(ZIP_NAME) $(TEST_BIN)
+	rm -f $(OBJS_BIN) $(OBJS_SO) $(DEPS) $(TARGET_BIN) $(TARGET_SO) $(ZIP_NAME) $(TEST_BIN) \
+	      $(SHIM_OBJ) $(SHIM_ELF) $(SHIM_BIN)
 
 help:
 	@echo "Usage:"
