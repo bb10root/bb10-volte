@@ -1,3 +1,9 @@
+> [!WARNING]
+> **Notice:** This repository is archived and no longer under active development. For updates, bug fixes, and continued support, please use the actively maintained fork: [zsavajji/bb10-volte](https://github.com/zsavajji/bb10-volte).
+>
+> Thank you to everyone who contributed code, reported issues, tested builds, and helped support the project along the way. A special thank you goes to [@zsavajji](https://github.com/zsavajji) for stepping up and keeping the project alive!
+
+
 # BB10 VoLTE Addon
 
 **Enable VoLTE on BlackBerry 10 devices.**
