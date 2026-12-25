@@ -225,6 +225,28 @@ int main(void)
     remove(db);
     rmdir(dir);
 
+    /* Ensure 0700 parent directories of carrier XML become 0711 (g+x,o+x) without breaking existing modes. */
+    char proot[] = "/tmp/perms-test-XXXXXX";
+    char psub[512];
+    char pdata[544];
+    char pxml[576];
+    struct stat pst;
+    assert(mkdtemp(proot));
+    snprintf(psub, sizeof(psub), "%s/addon", proot);
+    snprintf(pdata, sizeof(pdata), "%s/data", psub);
+    snprintf(pxml, sizeof(pxml), "%s/carrier-36-volte.xml", pdata);
+    assert(mkdir(psub, 0700) == 0);
+    assert(mkdir(pdata, 0700) == 0);
+    assert(chmod(psub, 0700) == 0 && chmod(pdata, 0700) == 0);
+    assert(write_file(pxml, "<carrier/>", 0644) == 0);
+    assert(ensure_parent_traverse(pxml) == 0);
+    assert(stat(psub, &pst) == 0 && (pst.st_mode & 0777) == 0711);
+    assert(stat(pdata, &pst) == 0 && (pst.st_mode & 0777) == 0711);
+    remove(pxml);
+    rmdir(pdata);
+    rmdir(psub);
+    rmdir(proot);
+
     puts("carrier reload tests passed");
     return 0;
 }

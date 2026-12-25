@@ -58,12 +58,40 @@ static int find_carrier_xml(char *out_path, size_t max_len, int *carrier_id)
     return 1;
 }
 
+/* Ensure parent directories up to (not including) /var have g+x,o+x so
+ * cellular-control (running with supplementary group 0/nto) can traverse 0700 addon dirs. */
+static int ensure_parent_traverse(const char *file_path)
+{
+    char dir[512];
+    char *slash;
+
+    if (snprintf(dir, sizeof(dir), "%s", file_path) >= (int)sizeof(dir))
+        return -1;
+
+    while ((slash = strrchr(dir, '/')) != NULL && slash != dir)
+    {
+        struct stat st;
+        *slash = '\0';
+        if (strcmp(dir, "/var") == 0)
+            break;
+        if (stat(dir, &st) == 0 && S_ISDIR(st.st_mode))
+        {
+            mode_t want = st.st_mode | S_IXGRP | S_IXOTH;
+            if ((want & 07777) != (st.st_mode & 07777) && chmod(dir, want & 07777) != 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
 /* The data service refuses every APN change while this override is set. */
 static void publish_override_xml(const char *carrier_xml)
 {
     char cmd_buf[576];
 
     chmod(carrier_xml, 0644);
+    if (ensure_parent_traverse(carrier_xml) != 0)
+        log_msg("[BBE] CARRIER_DIR_CHMOD_FAILED: %s", carrier_xml);
     LOG_VERBOSE("Carrier XML resolved to: %s", carrier_xml);
 
     snprintf(cmd_buf, sizeof(cmd_buf), "cdsc_xml::%s\n", carrier_xml);
@@ -188,6 +216,8 @@ int apply_carrier_xml(void)
     if (carrier_id > 0)
     {
         chmod(carrier_xml, 0644);
+        if (ensure_parent_traverse(carrier_xml) != 0)
+            log_msg("[BBE] CARRIER_DIR_CHMOD_FAILED: %s", carrier_xml);
         snprintf(config_link, sizeof(config_link), CARRIER_CONFIG_DIR "/%d.xml", carrier_id);
         if (link_path(carrier_xml, config_link) && publish_home_carrier(carrier_id))
         {

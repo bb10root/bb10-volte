@@ -180,6 +180,11 @@ int ims_resolve_config_path(const char *mcc, const char *mnc, const char *gid1,
     int carrier_id = ims_get_carrier_id(mcc, mnc, gid1);
     if (carrier_id > 0)
     {
+        snprintf(out_path, max_len, "%s/imsconfig_%03d.xml", IMS_CONFIG_DIR, carrier_id);
+        if (access(out_path, F_OK) == 0)
+        {
+            return 0;
+        }
         snprintf(out_path, max_len, "%s/imsconfig_%d.xml", IMS_CONFIG_DIR, carrier_id);
         if (access(out_path, F_OK) == 0)
         {
